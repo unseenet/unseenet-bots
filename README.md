@@ -92,7 +92,7 @@ from the web, not over Tor.
 | `amnesty` | whole news items from Amnesty International, without pictures | CC BY-NC-ND 4.0 |
 | `hrw` | whole news items from Human Rights Watch, without pictures or captions | CC BY-NC-ND 4.0 |
 | `mongabay` | the feed's opening of each Mongabay article, and a link to the rest; use `max_per_day` | Mongabay's republishing guidelines |
-| `headlines` | any RSS or Atom feed as headlines only (`options = { url, site }`): Lobsters, Ars Technica, The Register, LWN, ProPublica, Rest of World; needs `mode = "headlines"` | headline and link only |
+| `headlines` | any RSS or Atom feed as headlines only (`options = { url, site }`): Lobsters, Ars Technica, LWN, ProPublica, Rest of World; needs `mode = "headlines"` | headline and link only |
 | `hackernews` | the stories on Hacker News' front page with at least `min_score` points (default 300), with the HN discussion; needs `mode = "headlines"` | headline and link only |
 | `cisa-advisories` | CISA's cybersecurity advisories, whole; those written with foreign agencies only as their summary and a link | public domain (US government) |
 | `cisa-kev` | one post a day with the vulnerabilities added to CISA's Known Exploited Vulnerabilities catalog the day before | public domain (US government) |
