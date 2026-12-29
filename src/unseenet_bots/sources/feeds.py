@@ -61,9 +61,24 @@ def _text(el, path: str) -> str:
     return (found.text or "").strip() if found is not None else ""
 
 
+class NotAFeed(ValueError):
+    """The site answered with a web page: an error page, or a check for robots."""
+
+
+def _refuse_web_page(data: bytes) -> None:
+    head = data[:20_000].decode("utf-8", "replace").lstrip("\ufeff \t\r\n")
+    if not re.match(r"(<\?xml[^>]*>\s*)?(<!--.*?-->\s*)*(<!doctype\s+html|<html)\b", head, re.I | re.S):
+        return
+    title = re.search(r"<title[^>]*>(.*?)</title>", head, re.I | re.S)
+    said = " ".join(unescape(title.group(1)).split())[:80] if title else ""
+    raise NotAFeed("the site answered with a web page, not a feed" + (f': "{said}"' if said else ""))
+
+
 def parse_feed(data: bytes) -> list[dict]:
     """Entries of an RSS 2.0 or Atom feed, oldest first, as plain dicts:
-    id, title, link, author, published, html (the fullest text there is), summary."""
+    id, title, link, author, published, html (the fullest text there is), summary.
+    NotAFeed if it is a web page."""
+    _refuse_web_page(data)
     try:
         root = ET.fromstring(data)
     except ET.ParseError:
@@ -345,7 +360,7 @@ class Headlines(FeedSource):
     """Any RSS or Atom feed, as headlines only (#35): the title, the link, the site and
     the feed's discussion link (Lobsters' ``<comments>``) - never its text or pictures,
     for sources whose terms allow no republishing (ProPublica, Rest of World, Ars
-    Technica, The Register, LWN, Lobsters). Runs only with ``mode = "headlines"``.
+    Technica, LWN, Lobsters). Runs only with ``mode = "headlines"``.
     ``options = { url = "...", site = "Ars Technica" }``."""
 
     name = "headlines"

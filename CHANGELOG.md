@@ -15,6 +15,13 @@ All notable changes to unseenet-bots are listed here. The format follows
   project key signed (with a core that has `unseenet-service-update --package`, 0.8 or newer).
   Nothing is restarted: the bots' own timer runs the new version next time.
 
+### Changed
+
+- **A site that answers with a web page instead of its feed is named as that**: the log says
+  `the site answered with a web page, not a feed: "<its title>"`, not `ParseError ... line 7`.
+- The Register is no longer among the examples for `headlines`: its robots.txt blocks every
+  robot it does not know, and it answers the bots with a check for humans.
+
 ## [0.8.0] - 2026-11-02
 
 On core 0.7. Needs unseenet 0.7 (`unseenet>=0.7,<0.8`): update the nodes first.

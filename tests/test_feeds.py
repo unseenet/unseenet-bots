@@ -3,10 +3,12 @@
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import pytest
+
 from unseenet_bots.runner import Bot, State, _limit, new_items
 from unseenet_bots.sources import article_markdown, clip
-from unseenet_bots.sources.feeds import (EFF, GlobalVoices, NasaImageOfTheDay, TheConversation,
-                                         UNNews, parse_feed)
+from unseenet_bots.sources.feeds import (EFF, GlobalVoices, NasaImageOfTheDay, NotAFeed,
+                                         TheConversation, UNNews, parse_feed)
 
 DATA = Path(__file__).parent / "data"
 RSS = (DATA / "rss.xml").read_bytes()
@@ -22,6 +24,20 @@ def test_parse_rss_and_atom():
     [atom] = parse_feed(ATOM)
     assert atom["link"] == "https://example.org/article-1"
     assert atom["author"].startswith("Dr. Re Searcher")
+
+
+def test_a_web_page_instead_of_a_feed_says_so():
+    page = b"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Are you a
+  robot?</title><script defer src="/check.js"></script></head><body></body></html>"""
+    with pytest.raises(NotAFeed, match='a web page, not a feed: "Are you a robot[?]"'):
+        parse_feed(page)
+    with pytest.raises(NotAFeed, match="not a feed$"):
+        parse_feed(b"\xef\xbb\xbf<html><body>Forbidden</body></html>")
+    # a feed whose stories hold HTML is still a feed
+    assert parse_feed(b"<rss><channel><item><title>x</title><description>"
+                      b"&lt;html&gt;</description></item></channel></rss>")[0]["title"] == "x"
 
 
 def test_markdown_leaves_out_images_scripts_and_fixes_emphasis():
